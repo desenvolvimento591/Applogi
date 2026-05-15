@@ -1,0 +1,1641 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Separação Inteligente de Lotes</title>
+
+<!-- GOOGLE FONT -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet">
+
+<!-- JSPDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<!-- AUTOTABLE -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+
+<style>
+
+/* =========================
+   ROOT
+========================= */
+
+:root{
+
+    --primary:#2563eb;
+    --primary-dark:#1d4ed8;
+
+    --warning:#f59e0b;
+    --warning-dark:#d97706;
+
+    --danger:#ef4444;
+
+    --bg:#eef4ff;
+
+    --card:#ffffff;
+
+    --text:#0f172a;
+
+    --sub:#64748b;
+
+    --border:#dbeafe;
+
+    --shadow:
+    0 10px 30px rgba(15,23,42,0.08);
+}
+
+/* =========================
+   RESET
+========================= */
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+
+    font-family:'Inter',sans-serif;
+
+    background:
+    linear-gradient(180deg,#edf4ff,#f8fbff);
+
+    min-height:100vh;
+
+    color:var(--text);
+
+    padding:20px;
+}
+
+/* =========================
+   CONTAINER
+========================= */
+
+.container{
+
+    width:100%;
+    max-width:760px;
+
+    margin:auto;
+}
+
+/* =========================
+   HEADER
+========================= */
+
+.header{
+
+    margin-bottom:25px;
+
+    position:relative;
+}
+
+.header-top{
+
+    display:flex;
+
+    align-items:flex-start;
+
+    justify-content:space-between;
+
+    gap:20px;
+
+    margin-bottom:20px;
+}
+
+.logo{
+
+    width:85px;
+    height:85px;
+
+    border-radius:26px;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    background:
+    linear-gradient(
+        135deg,
+        var(--primary),
+        var(--primary-dark)
+    );
+
+    color:white;
+
+    font-size:32px;
+
+    font-weight:800;
+
+    box-shadow:
+    0 15px 30px rgba(37,99,235,0.30);
+}
+
+.title{
+
+    font-size:34px;
+
+    font-weight:800;
+
+    line-height:1.1;
+}
+
+.subtitle{
+
+    margin-top:10px;
+
+    color:var(--sub);
+
+    font-size:14px;
+}
+
+/* =========================
+   MENU CONFIG
+========================= */
+
+.menu-config{
+
+    position:absolute;
+
+    top:0;
+
+    right:0;
+
+    z-index:1000;
+}
+
+.config-btn{
+
+    border:none;
+
+    background:#0f172a;
+
+    color:white;
+
+    padding:14px 18px;
+
+    border-radius:18px;
+
+    cursor:pointer;
+
+    font-size:14px;
+
+    font-weight:700;
+
+    transition:0.2s;
+}
+
+.config-btn:hover{
+
+    transform:translateY(-2px);
+}
+
+.config-menu{
+
+    position:absolute;
+
+    top:65px;
+
+    right:0;
+
+    width:260px;
+
+    background:white;
+
+    border-radius:22px;
+
+    padding:12px;
+
+    border:1px solid #e2e8f0;
+
+    box-shadow:
+    0 18px 35px rgba(15,23,42,0.12);
+
+    z-index:999;
+}
+
+.config-menu button{
+
+    width:100%;
+
+    border:none;
+
+    background:#f8fafc;
+
+    padding:15px;
+
+    margin-bottom:10px;
+
+    border-radius:14px;
+
+    cursor:pointer;
+
+    text-align:left;
+
+    font-weight:600;
+
+    transition:0.2s;
+}
+
+.config-menu button:hover{
+
+    background:#e2e8f0;
+}
+
+.config-menu button:last-child{
+
+    margin-bottom:0;
+}
+
+/* =========================
+   CARD
+========================= */
+
+.card{
+
+    background:var(--card);
+
+    border-radius:30px;
+
+    padding:24px;
+
+    margin-bottom:20px;
+
+    border:1px solid rgba(255,255,255,0.5);
+
+    box-shadow:var(--shadow);
+}
+
+.card-header{
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:space-between;
+
+    margin-bottom:22px;
+}
+
+.card-title{
+
+    font-size:18px;
+
+    font-weight:700;
+}
+
+.badge{
+
+    background:#dbeafe;
+
+    color:#1d4ed8;
+
+    padding:8px 14px;
+
+    border-radius:999px;
+
+    font-size:11px;
+
+    font-weight:800;
+}
+
+/* =========================
+   INPUT
+========================= */
+
+.input-group{
+
+    margin-bottom:18px;
+}
+
+.label{
+
+    display:block;
+
+    margin-bottom:10px;
+
+    font-size:13px;
+
+    font-weight:700;
+}
+
+.input{
+
+    width:100%;
+
+    height:60px;
+
+    border-radius:20px;
+
+    border:1px solid var(--border);
+
+    padding:0 18px;
+
+    font-size:15px;
+
+    outline:none;
+
+    transition:0.2s;
+}
+
+.input:focus{
+
+    border-color:var(--primary);
+
+    box-shadow:
+    0 0 0 4px rgba(37,99,235,0.12);
+}
+
+/* =========================
+   BUTTON
+========================= */
+
+.btn{
+
+    width:100%;
+
+    height:60px;
+
+    border:none;
+
+    border-radius:20px;
+
+    cursor:pointer;
+
+    font-size:15px;
+
+    font-weight:800;
+
+    transition:0.2s;
+}
+
+.btn:hover{
+
+    transform:translateY(-2px);
+}
+
+.btn-primary{
+
+    color:white;
+
+    background:
+    linear-gradient(
+        135deg,
+        var(--primary),
+        var(--primary-dark)
+    );
+}
+
+/* =========================
+   RESULTADO
+========================= */
+
+.result-card{
+
+    background:
+    linear-gradient(
+        135deg,
+        #0f172a,
+        #1e293b
+    );
+
+    color:white;
+
+    border-radius:30px;
+
+    padding:30px;
+
+    margin-bottom:20px;
+
+    text-align:center;
+}
+
+.result-label{
+
+    font-size:13px;
+
+    opacity:0.7;
+
+    letter-spacing:2px;
+}
+
+.result{
+
+    margin-top:18px;
+
+    font-size:60px;
+
+    font-weight:800;
+
+    letter-spacing:10px;
+}
+
+/* =========================
+   PESQUISA
+========================= */
+
+.search-row{
+
+    display:flex;
+
+    gap:10px;
+
+    margin-bottom:14px;
+}
+
+.search-input{
+
+    flex:1;
+}
+
+.search-btn{
+
+    width:110px;
+
+    border:none;
+
+    border-radius:18px;
+
+    background:
+    linear-gradient(
+        135deg,
+        var(--primary),
+        var(--primary-dark)
+    );
+
+    color:white;
+
+    font-weight:700;
+
+    cursor:pointer;
+}
+
+/* =========================
+   STATS
+========================= */
+
+.stats{
+
+    display:grid;
+
+    grid-template-columns:1fr 1fr;
+
+    gap:14px;
+
+    margin-top:20px;
+}
+
+.stat{
+
+    background:white;
+
+    border:1px solid #dbeafe;
+
+    border-radius:22px;
+
+    padding:20px;
+}
+
+.stat h3{
+
+    font-size:30px;
+
+    color:var(--primary);
+}
+
+.stat p{
+
+    color:var(--sub);
+
+    margin-top:5px;
+}
+
+/* =========================
+   TABLE
+========================= */
+
+.table-wrap{
+
+    overflow-y:auto;
+
+    overflow-x:auto;
+
+    margin-top:20px;
+
+    border-radius:22px;
+
+    border:1px solid #e2e8f0;
+
+    background:white;
+
+    max-height:355px;
+}
+
+table{
+
+    width:100%;
+
+    min-width:950px;
+
+    border-collapse:collapse;
+}
+
+thead th{
+
+    position:sticky;
+
+    top:0;
+
+    background:#0f172a;
+
+    color:white;
+
+    padding:16px;
+
+    text-align:left;
+
+    font-size:13px;
+
+    z-index:5;
+}
+
+td{
+
+    padding:16px;
+
+    border-bottom:1px solid #eef2f7;
+
+    font-size:13px;
+
+    height:60px;
+}
+
+tbody tr:hover{
+
+    background:#f8fbff;
+}
+
+/* =========================
+   TAG
+========================= */
+
+.tag{
+
+    display:inline-flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    min-width:70px;
+
+    padding:8px 14px;
+
+    border-radius:14px;
+
+    background:#dbeafe;
+
+    color:#1d4ed8;
+
+    font-weight:800;
+}
+
+/* =========================
+   ACTIONS
+========================= */
+
+.action-buttons{
+
+    display:flex;
+
+    gap:8px;
+}
+
+.edit-btn{
+
+    border:none;
+
+    background:
+    linear-gradient(
+        135deg,
+        var(--warning),
+        var(--warning-dark)
+    );
+
+    color:white;
+
+    padding:10px 14px;
+
+    border-radius:12px;
+
+    cursor:pointer;
+
+    font-size:12px;
+
+    font-weight:700;
+}
+
+.delete-btn{
+
+    border:none;
+
+    background:
+    linear-gradient(
+        135deg,
+        #ef4444,
+        #dc2626
+    );
+
+    color:white;
+
+    padding:10px 14px;
+
+    border-radius:12px;
+
+    cursor:pointer;
+
+    font-size:12px;
+
+    font-weight:700;
+}
+
+/* =========================
+   UTIL
+========================= */
+
+.hidden{
+
+    display:none;
+}
+
+/* =========================
+   FOOTER
+========================= */
+
+.footer{
+
+    text-align:center;
+
+    margin-top:30px;
+
+    color:#94a3b8;
+
+    font-size:12px;
+}
+
+.footer-credit{
+
+    text-align:center;
+
+    margin-top:12px;
+
+    color:#64748b;
+
+    font-size:13px;
+
+    font-weight:600;
+}
+
+/* =========================
+   RESPONSIVO
+========================= */
+
+@media(max-width:480px){
+
+    .title{
+        font-size:28px;
+    }
+
+    .result{
+        font-size:48px;
+        letter-spacing:8px;
+    }
+
+    .stats{
+        grid-template-columns:1fr;
+    }
+
+    .search-btn{
+        width:90px;
+    }
+
+    .header-top{
+        flex-direction:column;
+        align-items:flex-start;
+    }
+
+    .menu-config{
+        position:relative;
+        width:100%;
+    }
+
+    .config-menu{
+        width:100%;
+    }
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- HEADER -->
+
+<header class="header">
+
+<div class="header-top">
+
+<div>
+
+<div class="logo">
+SL
+</div>
+
+<h1 class="title">
+Separação Inteligente de Lotes
+</h1>
+
+<p class="subtitle">
+Sistema profissional de rastreamento e separação logística
+</p>
+
+</div>
+
+<div class="menu-config">
+
+<button class="config-btn"
+        onclick="toggleMenu()">
+
+⚙ Configurações
+
+</button>
+
+<div class="config-menu hidden"
+     id="configMenu">
+
+<button onclick="togglePlanilha()">
+📋 Mostrar / Ocultar Planilha
+</button>
+
+<button onclick="exportarPDF()">
+📄 Exportar PDF
+</button>
+
+<button onclick="limparRegistros()">
+🗑 Limpar Registros
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+</header>
+
+<!-- FORM -->
+
+<section class="card">
+
+<div class="card-header">
+
+<div class="card-title">
+Novo Registro
+</div>
+
+<div class="badge">
+MOBILE
+</div>
+
+</div>
+
+<div class="input-group">
+
+<label class="label">
+Lote
+</label>
+
+<input type="text"
+       id="lote"
+       class="input"
+       placeholder="Digite o lote">
+
+</div>
+
+<div class="input-group">
+
+<label class="label">
+Código de Barras
+</label>
+
+<input type="text"
+       id="codigo"
+       class="input"
+       placeholder="Digite ou escaneie">
+
+</div>
+
+<button class="btn btn-primary"
+        onclick="salvarRegistro()">
+
+Gerar Resultado
+
+</button>
+
+</section>
+
+<!-- RESULTADO -->
+
+<section class="result-card">
+
+<div class="result-label">
+RESULTADO GERADO
+</div>
+
+<div class="result"
+     id="resultado">
+
+AAA
+
+</div>
+
+</section>
+
+<!-- PESQUISA -->
+
+<section class="card">
+
+<div class="card-header">
+
+<div class="card-title">
+Pesquisa Inteligente
+</div>
+
+<div class="badge">
+FILTRO
+</div>
+
+</div>
+
+<div class="search-row">
+
+<input type="text"
+       id="pesquisaLote"
+       class="input search-input"
+       placeholder="Buscar lote"
+       onkeyup="filtrarTabela()">
+
+<button class="search-btn"
+        onclick="filtrarTabela()">
+
+Buscar
+
+</button>
+
+</div>
+
+<div class="search-row">
+
+<input type="text"
+       id="pesquisaCodigo"
+       class="input search-input"
+       placeholder="Buscar código"
+       onkeyup="filtrarTabela()">
+
+<button class="search-btn"
+        onclick="filtrarTabela()">
+
+Buscar
+
+</button>
+
+</div>
+
+</section>
+
+<!-- PLANILHA -->
+
+<section class="card">
+
+<div class="card-header">
+
+<div class="card-title">
+Planilha de Registros
+</div>
+
+<div class="badge">
+SALVO
+</div>
+
+</div>
+
+<button class="btn btn-primary"
+        id="btnPlanilha">
+
+Ver Planilha
+
+</button>
+
+<div id="areaPlanilha"
+     class="hidden">
+
+<div class="stats">
+
+<div class="stat">
+
+<h3 id="contador">
+0
+</h3>
+
+<p>
+Registros
+</p>
+
+</div>
+
+<div class="stat">
+
+<h3 id="ultimoResultado">
+AAA
+</h3>
+
+<p>
+Último Resultado
+</p>
+
+</div>
+
+</div>
+
+<div class="table-wrap">
+
+<table id="tabela">
+
+<thead>
+
+<tr>
+
+<th>#</th>
+<th>Data</th>
+<th>Lote</th>
+<th>Código</th>
+<th>Resultado</th>
+<th>Ações</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+</section>
+
+<!-- FOOTER -->
+
+<div class="footer">
+Sistema profissional de controle logístico
+</div>
+
+<div class="footer-credit">
+Produzido por Jose Gregue, Camaçari 2026
+</div>
+
+</div>
+
+<script>
+
+/* =========================
+   VARIÁVEIS
+========================= */
+
+let contador = 0;
+
+/* =========================
+   GERAR RESULTADO
+========================= */
+
+function gerarResultado(texto){
+
+    const letras =
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+    let hash = 0;
+
+    for(let i = 0; i < texto.length; i++){
+
+        hash =
+        (hash * 31 +
+        texto.charCodeAt(i)) % 999999;
+    }
+
+    let resultado = "";
+
+    for(let i = 0; i < 3; i++){
+
+        resultado +=
+        letras[
+            Math.abs(
+                (hash >> (i * 5)) % 26
+            )
+        ];
+    }
+
+    return resultado;
+}
+
+/* =========================
+   ADICIONAR LINHA
+========================= */
+
+function adicionarLinha(registro){
+
+    const tabela =
+    document.querySelector(
+        "#tabela tbody"
+    );
+
+    const linha =
+    tabela.insertRow();
+
+    linha.innerHTML = `
+
+    <td>${registro.id}</td>
+
+    <td>${registro.data}</td>
+
+    <td>${registro.lote}</td>
+
+    <td>${registro.codigo}</td>
+
+    <td>
+        <span class="tag">
+            ${registro.resultado}
+        </span>
+    </td>
+
+    <td>
+
+        <div class="action-buttons">
+
+            <button
+                class="edit-btn"
+                onclick="editarLinha(this)">
+
+                ✏ Editar
+
+            </button>
+
+            <button
+                class="delete-btn"
+                onclick="excluirLinha(this)">
+
+                🗑 Excluir
+
+            </button>
+
+        </div>
+
+    </td>
+    `;
+}
+
+/* =========================
+   SALVAR REGISTRO
+========================= */
+
+function salvarRegistro(){
+
+    const lote =
+    document.getElementById("lote")
+    .value.trim();
+
+    const codigo =
+    document.getElementById("codigo")
+    .value.trim();
+
+    if(!lote || !codigo){
+
+        alert(
+            "Preencha todos os campos."
+        );
+
+        return;
+    }
+
+    contador++;
+
+    const resultado =
+    gerarResultado(lote + codigo);
+
+    document.getElementById(
+        "resultado"
+    ).innerText = resultado;
+
+    document.getElementById(
+        "ultimoResultado"
+    ).innerText = resultado;
+
+    const registro = {
+
+        id:contador,
+
+        data:
+        new Date()
+        .toLocaleString("pt-BR"),
+
+        lote:lote,
+
+        codigo:codigo,
+
+        resultado:resultado
+    };
+
+    adicionarLinha(registro);
+
+    salvarLocalStorage();
+
+    atualizarContador();
+
+    document.getElementById(
+        "lote"
+    ).value = "";
+
+    document.getElementById(
+        "codigo"
+    ).value = "";
+
+    document.getElementById(
+        "codigo"
+    ).focus();
+}
+
+/* =========================
+   EDITAR
+========================= */
+
+function editarLinha(botao){
+
+    const linha =
+    botao.closest("tr");
+
+    const loteAtual =
+    linha.cells[2].innerText;
+
+    const codigoAtual =
+    linha.cells[3].innerText;
+
+    const resultadoAtual =
+    linha.cells[4].innerText;
+
+    const novoLote =
+    prompt(
+        "Editar lote:",
+        loteAtual
+    );
+
+    if(novoLote === null){
+        return;
+    }
+
+    const novoCodigo =
+    prompt(
+        "Editar código:",
+        codigoAtual
+    );
+
+    if(novoCodigo === null){
+        return;
+    }
+
+    const novoResultado =
+    prompt(
+        "Editar resultado:",
+        resultadoAtual
+    );
+
+    if(novoResultado === null){
+        return;
+    }
+
+    linha.cells[2].innerText =
+    novoLote;
+
+    linha.cells[3].innerText =
+    novoCodigo;
+
+    linha.cells[4].innerHTML =
+    `
+    <span class="tag">
+        ${novoResultado.toUpperCase()}
+    </span>
+    `;
+
+    salvarLocalStorage();
+}
+
+/* =========================
+   EXCLUIR
+========================= */
+
+function excluirLinha(botao){
+
+    const confirmar =
+    confirm(
+        "Deseja excluir este registro?"
+    );
+
+    if(!confirmar){
+        return;
+    }
+
+    botao.closest("tr").remove();
+
+    salvarLocalStorage();
+
+    atualizarContadorTabela();
+}
+
+/* =========================
+   STORAGE
+========================= */
+
+function salvarLocalStorage(){
+
+    const linhas =
+    document.querySelectorAll(
+        "#tabela tbody tr"
+    );
+
+    const registros = [];
+
+    linhas.forEach(function(linha){
+
+        registros.push({
+
+            id:
+            linha.cells[0].innerText,
+
+            data:
+            linha.cells[1].innerText,
+
+            lote:
+            linha.cells[2].innerText,
+
+            codigo:
+            linha.cells[3].innerText,
+
+            resultado:
+            linha.cells[4].innerText.trim()
+        });
+    });
+
+    localStorage.setItem(
+        "registros",
+        JSON.stringify(registros)
+    );
+}
+
+/* =========================
+   CARREGAR
+========================= */
+
+function carregarRegistros(){
+
+    const registros =
+    JSON.parse(
+        localStorage.getItem("registros")
+    ) || [];
+
+    registros.forEach(function(registro){
+
+        adicionarLinha(registro);
+
+        contador =
+        Number(registro.id);
+
+        document.getElementById(
+            "ultimoResultado"
+        ).innerText =
+        registro.resultado;
+    });
+
+    atualizarContadorTabela();
+}
+
+/* =========================
+   CONTADOR
+========================= */
+
+function atualizarContador(){
+
+    document.getElementById(
+        "contador"
+    ).innerText = contador;
+}
+
+function atualizarContadorTabela(){
+
+    const total =
+    document.querySelectorAll(
+        "#tabela tbody tr"
+    ).length;
+
+    document.getElementById(
+        "contador"
+    ).innerText = total;
+}
+
+/* =========================
+   FILTRAR
+========================= */
+
+function filtrarTabela(){
+
+    const lote =
+    document.getElementById(
+        "pesquisaLote"
+    )
+    .value
+    .toUpperCase();
+
+    const codigo =
+    document.getElementById(
+        "pesquisaCodigo"
+    )
+    .value
+    .toUpperCase();
+
+    const linhas =
+    document.querySelectorAll(
+        "#tabela tbody tr"
+    );
+
+    linhas.forEach(function(linha){
+
+        const loteTabela =
+        linha.cells[2]
+        .innerText
+        .toUpperCase();
+
+        const codigoTabela =
+        linha.cells[3]
+        .innerText
+        .toUpperCase();
+
+        const mostrar =
+        loteTabela.includes(lote) &&
+        codigoTabela.includes(codigo);
+
+        linha.style.display =
+        mostrar ? "" : "none";
+    });
+}
+
+/* =========================
+   PLANILHA
+========================= */
+
+function togglePlanilha(){
+
+    const area =
+    document.getElementById(
+        "areaPlanilha"
+    );
+
+    const botao =
+    document.getElementById(
+        "btnPlanilha"
+    );
+
+    area.classList.toggle(
+        "hidden"
+    );
+
+    botao.innerText =
+    area.classList.contains("hidden")
+    ? "Ver Planilha"
+    : "Ocultar Planilha";
+}
+
+/* =========================
+   MENU
+========================= */
+
+function toggleMenu(){
+
+    document.getElementById(
+        "configMenu"
+    )
+    .classList.toggle("hidden");
+}
+
+/* =========================
+   FECHAR MENU
+========================= */
+
+document.addEventListener(
+    "click",
+    function(event){
+
+    const menu =
+    document.getElementById(
+        "configMenu"
+    );
+
+    const botao =
+    document.querySelector(
+        ".config-btn"
+    );
+
+    if(
+        !menu.contains(event.target) &&
+        !botao.contains(event.target)
+    ){
+
+        menu.classList.add(
+            "hidden"
+        );
+    }
+});
+
+/* =========================
+   LIMPAR
+========================= */
+
+function limparRegistros(){
+
+    const confirmar =
+    confirm(
+        "Deseja apagar todos os registros?"
+    );
+
+    if(confirmar){
+
+        localStorage.removeItem(
+            "registros"
+        );
+
+        document.querySelector(
+            "#tabela tbody"
+        ).innerHTML = "";
+
+        contador = 0;
+
+        atualizarContador();
+
+        document.getElementById(
+            "resultado"
+        ).innerText = "AAA";
+
+        document.getElementById(
+            "ultimoResultado"
+        ).innerText = "AAA";
+    }
+}
+
+/* =========================
+   EXPORTAR PDF
+========================= */
+
+function exportarPDF(){
+
+    const linhas =
+    document.querySelectorAll(
+        "#tabela tbody tr"
+    );
+
+    if(linhas.length === 0){
+
+        alert(
+            "Nenhum registro encontrado."
+        );
+
+        return;
+    }
+
+    const { jsPDF } =
+    window.jspdf;
+
+    const doc =
+    new jsPDF({
+        orientation:"landscape",
+        unit:"mm",
+        format:"a4"
+    });
+
+    doc.setFontSize(18);
+
+    doc.text(
+        "Separação Inteligente de Lotes",
+        14,
+        20
+    );
+
+    doc.setFontSize(10);
+
+    doc.text(
+        "Gerado em: " +
+        new Date().toLocaleString("pt-BR"),
+        14,
+        28
+    );
+
+    const dados = [];
+
+    linhas.forEach(function(linha){
+
+        dados.push([
+
+            linha.cells[0].innerText,
+
+            linha.cells[1].innerText,
+
+            linha.cells[2].innerText,
+
+            linha.cells[3].innerText,
+
+            linha.cells[4].innerText.trim()
+        ]);
+    });
+
+    doc.autoTable({
+
+        startY:35,
+
+        head:[[
+            "#",
+            "Data",
+            "Lote",
+            "Código",
+            "Resultado"
+        ]],
+
+        body:dados,
+
+        theme:"grid",
+
+        styles:{
+            fontSize:10
+        },
+
+        headStyles:{
+            fillColor:[15,23,42]
+        }
+    });
+
+    const dataAtual =
+    new Date()
+    .toLocaleDateString("pt-BR")
+    .replace(/\//g,"-");
+
+    const nomeArquivo =
+    `planilha-logistica-${dataAtual}.pdf`;
+
+    doc.save(nomeArquivo);
+}
+
+/* =========================
+   BOTÃO PLANILHA
+========================= */
+
+document
+.getElementById("btnPlanilha")
+.addEventListener(
+    "click",
+    togglePlanilha
+);
+
+/* =========================
+   INICIAR
+========================= */
+
+window.onload = function(){
+
+    carregarRegistros();
+};
+
+</script>
+
+</body>
+</html>
